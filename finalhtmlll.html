@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>530.224</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: black;
+  font-family: 'Courier New', monospace;
+}
+
+body {
+  display: block;
+}
+
+#text {
+  position: absolute;
+  top: 15%;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+
+  width: 85%;
+  max-width: 700px;
+  max-height: 70vh;
+  overflow-y: auto;
+
+  color: white;
+  font-size: 16px;
+  line-height: 2.1;
+  letter-spacing: 0.5px;
+  white-space: pre-wrap;
+
+  opacity: 0;
+  transform: translateY(20px);
+  transition: 1s ease;
+
+  scrollbar-width: none;
+  z-index: 2;
+}
+
+#text::-webkit-scrollbar {
+  display: none;
+}
+
+#text.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* CHAT */
+#chat {
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,0.75);
+  font-size: 15px;
+  opacity: 0;
+  transition: 1s;
+  z-index: 4;
+}
+
+#finalText {
+  position: absolute;
+  bottom: 9%; /* ⬅️ dari 18% ke 12% */
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,0.85);
+  font-size: 14px;
+  text-align: center;
+  width: 80%;
+  max-width: 500px;
+  opacity: 0;
+  transition: 1s;
+  z-index: 4;
+}
+
+/* LOVE BUTTON */
+#loveBtn {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 28px;
+  text-decoration: none;
+  opacity: 0;
+  transition: 0.8s;
+  z-index: 4;
+}
+
+/* FLASH */
+#flash {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+  transition: 1.2s ease;
+  z-index: 5;
+}
+
+/* BINTANG */
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  top: -10px;
+  pointer-events: none;
+  opacity: 0.9;
+  animation: fall linear forwards;
+  transition: opacity 1s ease;
+}
+
+.star.fade {
+  opacity: 0 !important;
+}
+
+@keyframes fall {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh) translateX(30px);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="text"></div>
+<div id="chat"></div>
+<div id="finalText"></div>
+<a id="loveBtn" target="_blank">❤️</a>
+<div id="flash"></div>
+
+<audio id="audio" loop>
+  <source src="https://raw.githubusercontent.com/Indralynx/Purnama/main/Dendi%20Nata-%20Abadi%20(indo%20version)(slowed%2Breverb)-1582267854.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const el = document.getElementById("text");
+const audio = document.getElementById("audio");
+const chatEl = document.getElementById("chat");
+const flash = document.getElementById("flash");
+const finalTextEl = document.getElementById("finalText");
+const loveBtn = document.getElementById("loveBtn");
+
+// 👉 GANTI NOMOR WA LO
+const waNumber = "6285840852102";
+loveBtn.href = `https://wa.me/${waNumber}?text=Hay`;
+
+let starInterval;
+
+/* AUTO PLAY */
+document.addEventListener("click", () => {
+  audio.play().catch(()=>{});
+}, { once: true });
+
+/* TEXT */
+const paragraphs = [
+"Dalam diam yang sering ku pilih, ada banyak hal yang sebenarnya ingin ku perbaiki.",
+"Bukan karena waktu kurang panjang, tapi karena dulu aku terlalu yakin pada arah yang salah.",
+"Ada kata yang tak sempat terucap, ada sikap yang seharusnya bisa lebih lembut, dan ada kamu… yang seharusnya ku jaga lebih baik dari itu.",
+"Aku belajar, tapi selalu datang terlambat setelah semuanya berubah, setelah semuanya menjauh.",
+"Penyesalan ini tidak berisik, tapi tinggal cukup lama di dalam diri, mengingatkan bahwa tidak semua yang hilang bisa kembali.",
+"Sekarang aku hanya bisa memahami, pelan-pelan, bahwa yang terjadi bukan tanpa alasan, dan yang pergi bukan tanpa luka yang kubuat.",
+"Aku tidak meminta untuk dipahami, apalagi untuk diberi kesempatan yang sama.",
+"Aku hanya ingin berdamai dengan diriku sendiri, sambil tetap membawa pelajaran dari semua yang pernah terjadi.",
+"Karena pada akhirnya, aku hanyalah seseorang yang pernah salah memilih cara mencintai — dan sedang belajar, meski harus sendirian, untuk tidak mengulanginya lagi."
+];
+
+let pIndex = 0;
+let charIndex = 0;
+
+/* SCROLL */
+function smoothScroll() {
+  el.scrollTo({
+    top: el.scrollHeight,
+    behavior: "smooth"
+  });
+}
+
+/* TYPE */
+function type() {
+  if (pIndex >= paragraphs.length) {
+
+    clearInterval(starInterval);
+
+    setTimeout(() => {
+      flash.style.opacity = "0.15";
+      document.querySelectorAll(".star").forEach(s => s.classList.add("fade"));
+      showChat();
+
+      if (navigator.vibrate) navigator.vibrate(120);
+
+      el.style.opacity = "0.4";
+    }, 1200);
+
+    return;
+  }
+
+  let current = paragraphs[pIndex];
+
+  if (charIndex < current.length) {
+    el.innerHTML += current[charIndex];
+    setTimeout(smoothScroll, 120);
+
+    let speed = 15;
+    if (current[charIndex] === "," || current[charIndex] === ".") speed = 200;
+
+    charIndex++;
+    setTimeout(type, speed);
+  } else {
+    el.innerHTML += "<br><br>";
+    pIndex++;
+    charIndex = 0;
+    setTimeout(type, 1000);
+  }
+}
+
+/* FINAL TEXT */
+function startFinalMessage() {
+  const text = "kalau kamu sampai sini...\nmungkin kamu tahu,\naku pernah benar-benar tulus.";
+
+  let i = 0;
+  finalTextEl.style.opacity = "1";
+
+  function typing() {
+    if (i < text.length) {
+      finalTextEl.innerHTML += text[i] === "\n" ? "<br>" : text[i];
+      i++;
+      setTimeout(typing, 10);
+    } else {
+      setTimeout(() => {
+        loveBtn.style.opacity = "1";
+      }, 800);
+    }
+  }
+
+  typing();
+}
+
+/* CHAT */
+const messages = [
+  "hmm...",
+  "selamat ulang tahun...",
+  "semoga kamu bahagia selalu :)"
+];
+
+function showChat() {
+  let i = 0;
+
+  function next() {
+    if (i >= messages.length) return;
+
+    chatEl.innerHTML = messages[i];
+    chatEl.style.opacity = "1";
+
+    if (i === 0) {
+      setTimeout(() => {
+        flash.style.opacity = "0";
+        setTimeout(() => chatEl.style.opacity = "0", 500);
+        setTimeout(() => { i++; next(); }, 1200);
+      }, 1300);
+      return;
+    }
+
+    if (i === messages.length - 1) {
+      setTimeout(() => {
+        chatEl.style.opacity = "0";
+        setTimeout(startFinalMessage, 800);
+      }, 3000);
+      return;
+    }
+
+    setTimeout(() => {
+      chatEl.style.opacity = "0";
+      setTimeout(() => { i++; next(); }, 900);
+    }, 1800);
+  }
+
+  next();
+}
+
+/* START */
+window.onload = () => {
+  el.classList.add("show");
+  type();
+};
+
+/* BINTANG */
+function createStar() {
+  if (document.querySelectorAll(".star").length > 8) return;
+
+  const star = document.createElement("div");
+  star.className = "star";
+
+  const size = Math.random() * 2 + 1;
+  star.style.width = size + "px";
+  star.style.height = size + "px";
+  star.style.left = Math.random() * window.innerWidth + "px";
+
+  const duration = Math.random() * 10 + 10;
+  star.style.animationDuration = duration + "s";
+
+  document.body.appendChild(star);
+
+  setTimeout(() => star.remove(), duration * 1000);
+}
+
+starInterval = setInterval(createStar, 2500);
+</script>
+
+</body>
+</html>
